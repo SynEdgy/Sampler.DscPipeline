@@ -5,7 +5,7 @@ $datum = New-DatumStructure -DefinitionFile $datumPath
 $environments = $datum.AllNodes |
     Get-Member -MemberType ScriptProperty |
     Select-Object -ExpandProperty Name
-$allNodes = foreach ($environment in $environments)
+$configuredNodes = foreach ($environment in $environments)
 {
     $nodes = $datum.AllNodes.$environment |
         Get-Member -MemberType ScriptProperty |
@@ -124,7 +124,7 @@ Describe "'CompileRootConfiguration' Tests" -Tags FunctionalQuality {
                 }
 
             $rootConfigurationPath = Join-Path $ProjectPath 'source\Scripts\RootConfiguration.ps1'
-            Invoke-Expression -Command (Get-Content -Path $rootConfigurationPath -Raw)
+                . $rootConfigurationPath
 
             $Error.Clear()
             {
@@ -187,7 +187,7 @@ Describe "'CompileRootConfiguration' Tests" -Tags FunctionalQuality {
                 -MofOutputFolder $mofOutputFolder
 
             @(Get-ChildItem -Path $mofOutputPath -Filter '*.mof' -Recurse) |
-                Should -HaveCount $allNodes.Count
+                Should -HaveCount $configuredNodes.Count
 
             $engineModules = @(Get-Module -Name PSDesiredStateConfiguration)
             $engineModules | Should -HaveCount 1
