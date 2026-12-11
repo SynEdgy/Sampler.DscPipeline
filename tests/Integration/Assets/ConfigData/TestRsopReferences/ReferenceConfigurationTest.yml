@@ -1,5 +1,5 @@
 WindowsFeatures:
-  Names:
+  Name:
   - +Web-Server
   - -WoW64-Support
   - -Telnet-Client
@@ -35,7 +35,7 @@ DscLcmMaintenanceWindows:
     Timespan: 24:00:00
   DependsOn: '[DscLcmController]DscLcmController'
 Configurations:
-- FileSystemObjects
+- FilesAndFolders
 - WindowsServices
 - RegistryValues
 - WebApplicationPools
@@ -85,15 +85,15 @@ WebApplicationPools:
     Ensure: Present
     IdentityType: ApplicationPoolIdentity
     State: Started
-  - DependsOn: '[WebAppPool]TestAppPool1'
+  - DependsOn: '[xWebAppPool]TestAppPool1'
     Name: TestAppPool2
     Ensure: Present
     IdentityType: ApplicationPoolIdentity
     State: Started
   DependsOn:
-  - '[FileSystemObjects]FileSystemObjects'
+  - '[FilesAndFolders]FilesAndFolders'
   - '[WindowsFeatures]WindowsFeatures'
-FileSystemObjects:
+FilesAndFolders:
   Items:
   - DestinationPath: C:\Test\Test-Environment
     Type: Directory
@@ -125,7 +125,7 @@ WebApplications:
     Name: TestApp2
     Website: Default Web Site
     WebAppPool: TestAppPool2
-    DependsOn: '[WebApplication]webapp_TestApp1'
+    DependsOn: '[xWebApplication]TestApp1'
   DependsOn: '[WebApplicationPools]WebApplicationPools'
 RegistryValues:
   DependsOn: '[WebApplications]WebApplications'

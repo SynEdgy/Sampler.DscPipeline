@@ -7,8 +7,17 @@ configuration RootConfiguration
 
     #Compiling MOF from RSOP cache
     $rsopCache = Get-DatumRsopCache
+    $loadedModules = @(Get-Module -Name PSDesiredStateConfiguration)
+    if ($loadedModules.Count -ne 1)
+    {
+        $loadedVersions = ($loadedModules | ForEach-Object {
+            "$($_.Name) $($_.Version)"
+        }) -join ', '
 
-    $module = Get-Module -Name PSDesiredStateConfiguration
+        throw "Expected exactly one loaded module named 'PSDesiredStateConfiguration' but found $($loadedModules.Count): $loadedVersions. Ensure only the DSC engine configured by the build is loaded before compilation."
+    }
+    $module = $loadedModules[0]
+
     & $module {
         param (
             [string]$BuildVersion,

@@ -1,5 +1,3 @@
-using module datum
-
 function Get-DatumNodesRecursive
 {
     [CmdletBinding()]
@@ -16,7 +14,8 @@ function Get-DatumNodesRecursive
     $AllDatumNodes.PSObject.Properties.Where({ $_.MemberType -eq 'ScriptProperty' }).ForEach({
             Write-Verbose -Message "Working on '$($_.Name)'."
             $val = $_.Value | Add-Member -MemberType NoteProperty -Name Name -Value $_.Name -PassThru -ErrorAction Ignore -Force
-            if ($val -is [FileProvider])
+            $containerProperties = @($val.PSObject.Properties.Where({ $_.MemberType -eq 'ScriptProperty' }))
+            if ($containerProperties.Count -gt 0)
             {
                 Write-Verbose -Message "Adding '$($val.Name)' to the queue."
                 $datumContainers.Enqueue($val)
@@ -34,20 +33,23 @@ function Get-DatumNodesRecursive
         $currentContainer = $datumContainers.Dequeue()
         Write-Debug -Message "Working on Container '$($currentContainer.Name)'."
 
-        $currentContainer.PSObject.Properties.Where({ $_.MemberType -eq 'ScriptProperty' }).ForEach({
-                $val = $currentContainer.($_.Name)
-                $val | Add-Member -MemberType NoteProperty -Name Name -Value $_.Name -ErrorAction Ignore
-                if ($val -is [FileProvider])
-                {
-                    Write-Verbose -Message "Found Container '$($_.Name).'"
-                    $datumContainers.Enqueue($val)
-                }
-                else
-                {
-                    Write-Verbose -Message "Found Node '$($_.Name)'."
-                    $val['Name'] = $_.Name
-                    $val
-                }
-            })
+        $containerProperties = @($currentContainer.PSObject.Properties.Where({ $_.MemberType -eq 'ScriptProperty' }))
+        foreach ($containerProperty in $containerProperties)
+        {
+            $val = $currentContainer.($containerProperty.Name)
+            $val | Add-Member -MemberType NoteProperty -Name Name -Value $containerProperty.Name -ErrorAction Ignore
+            $childProperties = @($val.PSObject.Properties.Where({ $_.MemberType -eq 'ScriptProperty' }))
+            if ($childProperties.Count -gt 0)
+            {
+                Write-Verbose -Message "Found Container '$($containerProperty.Name)'."
+                $datumContainers.Enqueue($val)
+            }
+            else
+            {
+                Write-Verbose -Message "Found Node '$($containerProperty.Name)'."
+                $val['Name'] = $containerProperty.Name
+                $val
+            }
+        }
     }
 }
