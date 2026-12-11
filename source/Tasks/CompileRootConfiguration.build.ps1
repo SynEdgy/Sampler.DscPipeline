@@ -49,6 +49,44 @@ task CompileRootConfiguration {
 
     $previousPSModulePath = $env:PSModulePath
     Write-Build DarkGray 'Reading DSC Resource metadata for supporting CIM based DSC parameters...'
+
+    $engineModuleEntries = @(
+        foreach ($entry in $BuildInfo.'Sampler.DscPipeline'.DscCompositeResourceModules)
+        {
+            if ($entry -is [System.Collections.IDictionary])
+            {
+                if ($entry.Name -eq 'PSDesiredStateConfiguration')
+                {
+                    $entry
+                }
+            }
+            elseif ($entry -eq 'PSDesiredStateConfiguration')
+            {
+                $entry
+            }
+        }
+    )
+
+    if ($engineModuleEntries.Count -gt 1)
+    {
+        throw "Expected at most one 'PSDesiredStateConfiguration' entry in 'Sampler.DscPipeline'.DscCompositeResourceModules."
+    }
+
+    $engineImportParameters = @{
+        Name        = 'PSDesiredStateConfiguration'
+        Global      = $true
+        ErrorAction = 'Stop'
+    }
+
+    if ($engineModuleEntries.Count -eq 1 -and
+        $engineModuleEntries[0] -is [System.Collections.IDictionary] -and
+        $engineModuleEntries[0].Version)
+    {
+        $engineImportParameters.RequiredVersion = [string]$engineModuleEntries[0].Version
+    }
+
+    Import-Module @engineImportParameters
+
     Initialize-DscResourceMetaInfo -ModulePath $RequiredModulesDirectory
     Write-Build DarkGray 'Done'
     $env:PSModulePath = $previousPSModulePath

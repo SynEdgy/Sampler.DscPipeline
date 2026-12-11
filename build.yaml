@@ -20,6 +20,12 @@ ModuleBuildTasks:
   DscResource.Test:
     - 'Task.*'
 
+Sampler.DscPipeline:
+  DscCompositeResourceModules:
+    - Name: CommonTasks
+      Version: 0.3.259
+    - Name: PSDesiredStateConfiguration
+      Version: 2.0.8
 ####################################################
 #             Pipeline Configuration               #
 ####################################################

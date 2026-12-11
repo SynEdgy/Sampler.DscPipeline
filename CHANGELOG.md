@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Import the configured DSC engine before resource metadata discovery and fail root configuration when multiple `PSDesiredStateConfiguration` engines are loaded ([#55](https://github.com/SynEdgy/Sampler.DscPipeline/issues/55)).
+
 ## [0.3.0] - 2026-02-03
 
 ### Added
